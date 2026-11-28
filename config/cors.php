@@ -15,7 +15,16 @@ return [
   |
   */
 
-  'paths' => ['api/*', 'sanctum/csrf-cookie'],
+  'paths' => [
+    'api/*',
+    'sanctum/csrf-cookie',
+    //Added paths
+    'login',
+    'logout',
+    'register',
+    'forgot-password',
+    'reset-password'
+  ],
 
   'allowed_methods' => ['*'],
 

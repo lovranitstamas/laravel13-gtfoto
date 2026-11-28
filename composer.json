@@ -13,11 +13,13 @@
     "cerbero/laravel-enum": "^2.2",
     "doctrine/dbal": "^4.6",
     "jeremykenedy/laravel-roles": "^13.0",
+    "laravel/fortify": "^1.44",
     "laravel/framework": "^12.0",
     "laravel/sanctum": "^4.0",
     "laravel/tinker": "^2.10.1",
     "maatwebsite/excel": "^3.1",
-    "psr/simple-cache": "^3.0"
+    "psr/simple-cache": "^3.0",
+    "rexlabs/enum": "^2.5"
   },
   "require-dev": {
     "barryvdh/laravel-ide-helper": "^3.8",
@@ -42,7 +44,8 @@
     },
     "files": [
       "app/Helpers/roles.php",
-      "app/Helpers/permissions.php"
+      "app/Helpers/permissions.php",
+      "app/Helpers/generalFunctions.php"
     ]
   },
   "scripts": {

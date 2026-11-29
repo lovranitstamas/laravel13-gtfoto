@@ -16,6 +16,10 @@ return new class extends Migration {
   public function up(): void
   {
     Schema::create('passkeys', function (Blueprint $table) {
+      $table->charset = 'utf8';
+      $table->collation = 'utf8_general_ci';
+      $table->engine = 'InnoDB';
+
       $table->id();
       $table->foreignIdFor(Passkeys::userModel(), 'user_id')->constrained()->cascadeOnDelete();
       $table->string('name');

@@ -26,4 +26,4 @@ Thumbs.db
 /resources/views/angular.blade.php
 /public/*
 !/public/*/
-
+public/temp_images

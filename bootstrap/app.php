@@ -4,6 +4,7 @@ use App\Http\Middleware\RedirectIfAuthenticated;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Laravel\Sanctum\Http\Middleware\EnsureFrontendRequestsAreStateful;
 
 return Application::configure(basePath: dirname(__DIR__))
   ->withRouting(
@@ -25,6 +26,7 @@ return Application::configure(basePath: dirname(__DIR__))
     //feat: register custom guest middleware for authenticated users
     $middleware->alias([
       'guest' => RedirectIfAuthenticated::class,
+      'csrf.disable' => EnsureFrontendRequestsAreStateful::class,
     ]);
 
   })

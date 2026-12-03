@@ -12,6 +12,7 @@
     "php": "^8.2",
     "cerbero/laravel-enum": "^2.2",
     "doctrine/dbal": "^4.6",
+    "intervention/image-laravel": "^1.5",
     "jeremykenedy/laravel-roles": "^13.0",
     "laravel/fortify": "^1.44",
     "laravel/framework": "^12.0",

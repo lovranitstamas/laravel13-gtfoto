@@ -29,6 +29,8 @@ class DatabaseSeeder extends Seeder
       RolesTableSeeder::class,
       ConnectRelationshipsSeeder::class,
       UsersTableSeeder::class,
+
+      GalleryCategoriesTableSeeder::class,
     ]);
   }
 }

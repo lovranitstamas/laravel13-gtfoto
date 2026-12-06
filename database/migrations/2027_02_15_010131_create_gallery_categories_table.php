@@ -19,7 +19,6 @@ class CreateGalleryCategoriesTable extends Migration
 			$table->engine = 'InnoDB';
 			
 			$table->bigInteger('id')->autoIncrement();
-			$table->string('key');
 			$table->string('slug');
 			$table->bigInteger('parent_category_id')->nullable();
 			

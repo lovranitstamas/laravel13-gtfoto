@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Controllers\GalleryController;
+use App\Http\Controllers\ImageController;
 use App\Http\Controllers\TestController;
 //use Illuminate\Http\Request;
 use App\Http\Controllers\UserController;
@@ -18,4 +20,8 @@ Route::middleware('api')->group(function () {
 Route::middleware(['auth:sanctum'])->group(function () {
   //Route::group(['middleware' => 'api.json'], function () {
   Route::get('/me', [UserController::class, 'me']);
+
+  Route::post('/images/uploadImagesTemporarily', [ImageController::class, 'uploadImagesTemporarily']);
+
+  Route::post('/galleries', [GalleryController::class, 'store']);
 });

@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\PaginationPropertyEnum;
+use App\Enums\PaginationTypeEnum;
 use App\Enums\ProgressStatusEnum;
 use App\Http\Requests\CreateGalleryRequest;
 use App\Models\Images\Gallery;
@@ -14,7 +16,56 @@ use Illuminate\Support\Facades\DB;
 //Main controller
 class GalleryController extends Controller
 {
-	
+
+  /**
+   * Display a listing of the resource.
+   *
+   * @param Request $request
+   * @return JsonResponse
+   */
+  public function index(Request $request): JsonResponse
+  {
+
+    $paginationParameters = getPaginationMainParameters();
+
+    $query = Gallery::query();
+
+    // load relations
+    $query = $this->loadModelRelations($query);
+
+    // counting
+    $commutedModels = $query->where(fn($query) => $this->queryHelperMethodToIndex($query))
+      ->count();
+
+    // optional query
+    $models = $query->where(fn($query) => $this->queryHelperMethodToIndex($query));
+
+    // pagination
+    $models = getDataBasedOnPaginationType($models, true);
+
+    // append special attributes
+    foreach ($models as $model) {
+      $this->appendCustomAttributes($model);
+      getFullPath($model);
+    }
+
+    if (request()->type === PaginationTypeEnum::LIST) {
+      return response()->json([
+        "data" => $models
+      ], 200);
+    }
+
+    return response()->json([
+      "size" => $paginationParameters[PaginationPropertyEnum::LIMIT],
+      'total' => $commutedModels,
+      "current_page" => $paginationParameters[PaginationPropertyEnum::PAGE],
+      "last_page" => $commutedModels == 0 ? 1 :
+        ceil($commutedModels / $paginationParameters[PaginationPropertyEnum::LIMIT]),
+      "data" => $models
+    ], 200);
+
+  }
+
 	/**
 	 * Store a newly created resource in storage.
 	 *
@@ -82,6 +133,28 @@ class GalleryController extends Controller
 			return response()->json($e, 500);
 		}
 	}
+
+  /**
+   * Helper query function to index function
+   *
+   * @param $query
+   * @return void
+   */
+  private function queryHelperMethodToIndex($query): void
+  {
+
+    $categoryFilter = request()->query('gallery_filter');
+
+    if ($categoryFilter !== 'all') {
+      $query->whereHas('gallery_category', function ($query) use ($categoryFilter) {
+        //Todo: Update key to slug after migration in server
+        $query->where('slug', $categoryFilter);
+      });
+    } else {
+      $query->where(function ($query) {
+      });
+    }
+  }
 	
 	/**
 	 * Load location relations

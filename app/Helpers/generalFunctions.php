@@ -1,5 +1,7 @@
 <?php
 
+use App\Enums\PaginationPropertyEnum;
+use App\Enums\PaginationTypeEnum;
 use App\Models\Images\Image;
 use App\Models\Images\ImageHandler;
 use JetBrains\PhpStorm\ArrayShape;
@@ -30,6 +32,70 @@ if (!function_exists('error422')) {
 			]
 		];
 	}
+}
+
+/**
+ * Get the main parameters related to pagination
+ */
+if (!function_exists('getPaginationMainParameters')) {
+  #[ArrayShape([
+    PaginationPropertyEnum::PAGE => "mixed",
+    PaginationPropertyEnum::OFFSET => "mixed",
+    PaginationPropertyEnum::LIMIT => "mixed",
+    PaginationPropertyEnum::FROM => "mixed"
+  ])]
+  function getPaginationMainParameters(): array
+  {
+    $page = request()->has('page') ? (int)request()->page : config('system.pagination_default_page');;
+    $offset = request()->has('offset') ? (int)request()->offset : config('system.pagination_offset');
+    $limit = request()->has('limit') ? (int)request()->limit : config('system.pagination_limit');
+    $from = ($page - 1) * $limit + $offset;
+
+    return [
+      PaginationPropertyEnum::PAGE => $page,
+      PaginationPropertyEnum::OFFSET => $offset,
+      PaginationPropertyEnum::LIMIT => $limit,
+      PaginationPropertyEnum::FROM => $from
+    ];
+  }
+}
+
+/**
+ * Retrieves data based on the requested pagination type
+ * using a model class or an existing query builder.
+ */
+if (!function_exists('getDataBasedOnPaginationType')) {
+  function getDataBasedOnPaginationType($model, $withQuery = false)
+  {
+
+    $paginationParameters = getPaginationMainParameters();
+
+    // Start a new query from the provided model class.
+    // Example: getDataBasedOnPaginationType(User::class);
+    if (!$withQuery) {
+      return match (request()->type) {
+        PaginationTypeEnum::PAGE => $model::offset($paginationParameters[PaginationPropertyEnum::FROM])
+          ->take($paginationParameters[PaginationPropertyEnum::LIMIT])
+          ->get(),
+        PaginationTypeEnum::OPENING => $model::offset($paginationParameters[PaginationPropertyEnum::OFFSET])
+          ->take($paginationParameters[PaginationPropertyEnum::PAGE] * $paginationParameters[PaginationPropertyEnum::LIMIT])
+          ->get(),
+        default => $model::get(),
+      };
+    }
+
+    // Apply pagination to the existing query while preserving its conditions.
+    // Example: getDataBasedOnPaginationType(User::where('active', true), true);
+    return match (request()->type) {
+      PaginationTypeEnum::PAGE => $model->offset($paginationParameters[PaginationPropertyEnum::FROM])
+        ->take($paginationParameters[PaginationPropertyEnum::LIMIT])
+        ->get(),
+      PaginationTypeEnum::OPENING => $model->offset($paginationParameters[PaginationPropertyEnum::OFFSET])
+        ->take($paginationParameters[PaginationPropertyEnum::PAGE] * $paginationParameters[PaginationPropertyEnum::LIMIT])
+        ->get(),
+      default => $model->get(),
+    };
+  }
 }
 
 /**

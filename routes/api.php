@@ -15,6 +15,8 @@ Route::get('/user', function (Request $request) {
 
 Route::middleware('api')->group(function () {
   Route::get('simpleResponse', [TestController::class, 'simpleResponse']);
+
+  Route::get('/galleries', [GalleryController::class, 'index'])->withoutMiddleware(['csrf.disable']);
 });
 
 Route::middleware(['auth:sanctum'])->group(function () {

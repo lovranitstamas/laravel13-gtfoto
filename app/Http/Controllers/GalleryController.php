@@ -135,6 +135,49 @@ class GalleryController extends Controller
 	}
 
   /**
+   * Remove the specified resource from storage.
+   *
+   * @param Gallery $gallery
+   * @return JsonResponse
+   */
+  public function destroy(Gallery $gallery): JsonResponse
+  {
+
+    DB::beginTransaction();
+
+    try {
+
+      $galleryWithRelations = $gallery;
+      $galleryWithRelations = $this->loadModelRelations($galleryWithRelations)
+        ->find($gallery->id);
+
+      // Delete the image associated with the gallery
+      if ($gallery->image) {
+        $gallery->image->delete();
+      }
+
+      // Delete the gallery
+      $gallery->delete();
+
+      DB::commit();
+
+      // Delete files from server
+      if ($gallery->image) {
+        deleteFilesFromFolders($gallery->image);
+      }
+
+      return response()->json([
+        'data' => $galleryWithRelations
+      ], 200);
+
+    } catch (\Exception $e) {
+      DB::rollBack();
+
+      return response()->json($e, 500);
+    }
+  }
+
+  /**
    * Helper query function to index function
    *
    * @param $query

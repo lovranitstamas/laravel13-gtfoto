@@ -4,9 +4,12 @@ namespace App\Http\Controllers;
 
 use App\Enums\PaginationPropertyEnum;
 use App\Enums\PaginationTypeEnum;
+use App\Http\Requests\CreateMessageRequest;
+use App\Mail\MessageMail;
 use App\Models\Message;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Mail;
 
 class MessageController extends Controller
 {
@@ -57,6 +60,82 @@ class MessageController extends Controller
 		], 200);
 		
 	}
+
+  /**
+   * Store a newly created resource in storage.
+   *
+   * @param CreateMessageRequest $request
+   * @return JsonResponse
+   */
+  public function store(CreateMessageRequest $request): JsonResponse
+  {
+
+    DB::beginTransaction();
+
+    try {
+
+      $message = new Message();
+
+      $message->gallery_category_id = $request->gallery_category_id;
+      $message->sender = $request->sender;
+      $message->email = $request->email;
+      $message->contact = $request->contact;
+      $message->message = $request->message;
+
+      $message->save();
+
+      DB::commit();
+
+      $modelWithRelations = $this->loadModelRelations($message)
+        ->find($message->id);
+
+      $this->appendCustomAttributes($modelWithRelations);
+
+      if (config('system.cc_to_owner')) {
+
+        $mail = new MessageMail(
+          $message->sender,
+          $message->email,
+          $message->contact,
+          $message->message,
+          $message->created_at,
+          $message->gallery_category->slug
+        );
+
+        $mail->replyTo($message->email, $message->sender);
+
+        Mail::to(config('system.owner_email_address'))
+          ->queue($mail);
+      }
+
+      if (config('system.cc_to_system_administrator')) {
+
+        $mail = new MessageMail(
+          $message->sender,
+          $message->email,
+          $message->contact,
+          $message->message,
+          $message->created_at,
+          $message->gallery_category->slug
+          //__('Category_' . $message->gallery_category->slug)
+        );
+
+        $mail->replyTo($message->email, $message->sender);
+
+        Mail::to(config('system.system_administrator_email_address'))
+          ->queue($mail);
+      }
+
+      return response()->json([
+        'data' => $modelWithRelations
+      ], 200);
+
+    } catch (\Exception $e) {
+      DB::rollBack();
+
+      return response()->json($e, 500);
+    }
+  }
 
   /**
    * Remove the specified resource from storage.

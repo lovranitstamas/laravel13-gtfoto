@@ -4,6 +4,7 @@ use App\Enums\PaginationPropertyEnum;
 use App\Enums\PaginationTypeEnum;
 use App\Models\Images\Image;
 use App\Models\Images\ImageHandler;
+use Illuminate\Support\Facades\Storage;
 use JetBrains\PhpStorm\ArrayShape;
 
 if (!function_exists('error500')) {
@@ -95,6 +96,29 @@ if (!function_exists('getDataBasedOnPaginationType')) {
         ->get(),
       default => $model->get(),
     };
+  }
+}
+
+/**
+ * Delete files from folders
+ */
+if (!function_exists('deleteFilesFromFolders')) {
+  function deleteFilesFromFolders($object): void
+  {
+
+    foreach (getImageFolders() as $folder) {
+      if (Storage::disk(config("system.storage_disk"))
+        ->exists(str_replace('dimension', $folder, $object->path))) {
+        Storage::disk(config("system.storage_disk"))
+          ->delete(str_replace('dimension', $folder, $object->path));
+      }
+    }
+
+    if (Storage::disk(config("system.storage_disk"))
+      ->exists(str_replace('dimension', 'cropped_image', $object->path))) {
+      Storage::disk(config("system.storage_disk"))
+        ->delete(str_replace('dimension', 'cropped_image', $object->path));
+    }
   }
 }
 

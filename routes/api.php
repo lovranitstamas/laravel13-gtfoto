@@ -23,7 +23,8 @@ Route::middleware(['auth:sanctum'])->group(function () {
   //Route::group(['middleware' => 'api.json'], function () {
   Route::get('/me', [UserController::class, 'me']);
 
+  Route::post('/galleries', [GalleryController::class, 'store']);
   Route::post('/images/uploadImagesTemporarily', [ImageController::class, 'uploadImagesTemporarily']);
 
-  Route::post('/galleries', [GalleryController::class, 'store']);
+  Route::delete('/galleries/{gallery}', [GalleryController::class, 'destroy']);
 });

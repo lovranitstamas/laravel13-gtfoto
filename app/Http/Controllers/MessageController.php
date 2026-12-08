@@ -6,6 +6,7 @@ use App\Enums\PaginationPropertyEnum;
 use App\Enums\PaginationTypeEnum;
 use App\Models\Message;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Support\Facades\DB;
 
 class MessageController extends Controller
 {
@@ -56,6 +57,38 @@ class MessageController extends Controller
 		], 200);
 		
 	}
+
+  /**
+   * Remove the specified resource from storage.
+   *
+   * @param Message $message
+   * @return JsonResponse
+   */
+  public function destroy(Message $message): JsonResponse
+  {
+
+    DB::beginTransaction();
+
+    try {
+
+      $modelWithRelations = $message;
+      $modelWithRelations = $this->loadModelRelations($modelWithRelations)
+        ->find($message->id);
+
+      $message->delete();
+
+      DB::commit();
+
+      return response()->json([
+        'data' => $modelWithRelations
+      ], 200);
+
+    } catch (\Exception $e) {
+      DB::rollBack();
+
+      return response()->json($e, 500);
+    }
+  }
 	
 	/**
 	 * Helper query function to index function

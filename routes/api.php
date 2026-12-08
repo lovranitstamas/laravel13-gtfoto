@@ -16,6 +16,7 @@ Route::get('/user', function (Request $request) {
 
 Route::middleware('api')->group(function () {
   Route::get('simpleResponse', [TestController::class, 'simpleResponse']);
+  Route::post('/messages', [MessageController::class, 'store'])->withoutMiddleware(['csrf.disable']);
 
   Route::get('/galleries', [GalleryController::class, 'index'])->withoutMiddleware(['csrf.disable']);
 });

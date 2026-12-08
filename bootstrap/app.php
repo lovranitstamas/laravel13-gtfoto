@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Middleware\RedirectIfAuthenticated;
+use App\Http\Middleware\SetLanguage;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -27,6 +28,11 @@ return Application::configure(basePath: dirname(__DIR__))
     $middleware->alias([
       'guest' => RedirectIfAuthenticated::class,
       'csrf.disable' => EnsureFrontendRequestsAreStateful::class,
+    ]);
+
+    // Set the application locale based on the request's language parameter.
+    $middleware->api(prepend: [
+      SetLanguage::class,
     ]);
 
   })

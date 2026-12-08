@@ -32,4 +32,5 @@ Route::middleware(['auth:sanctum'])->group(function () {
 
   //Messages
   Route::get('/messages', [MessageController::class, 'index']);
+  Route::delete('/messages/{message}', [MessageController::class, 'destroy']);
 });
